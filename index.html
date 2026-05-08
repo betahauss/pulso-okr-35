@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulso OKR [35] · Diagnóstico de Andamento de Rituais · BetaHauss</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --w:#ffffff;--ow:#f8f8f8;--bl:#e8e8e8;
+  --td:#1a1a1a;--tm:#595959;--tmu:#888888;
+  --red:#E8192C;--acc:#d7006e;--pur:#a300a6;
+  --gh:linear-gradient(90deg,#E8192C 0%,#d7006e 60%,#a300a6 100%);
+  --gd:linear-gradient(135deg,#E8192C 0%,#d7006e 50%,#a300a6 100%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--w);color:var(--td);font-family:'Montserrat',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden}
+
+/* ══ HERO ══ */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 60px;position:relative;overflow:hidden;background:var(--w);text-align:center}
+.hero-bar{position:absolute;top:0;left:0;right:0;height:4px;background:var(--gh)}
+.hero-glow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:700px;height:700px;background:radial-gradient(ellipse,rgba(215,0,110,.07) 0%,transparent 68%);pointer-events:none}
+.hero-dots{position:absolute;inset:0;opacity:.03;background-image:radial-gradient(circle,#000 1px,transparent 1px);background-size:30px 30px;pointer-events:none}
+.hero-inner{position:relative;max-width:1160px;width:100%;margin:0 auto}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--tmu);justify-content:center}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--gd);flex-shrink:0}
+.hero-flag{background:rgba(232,25,44,.08);border:1px solid rgba(232,25,44,.22);color:var(--red);padding:6px 18px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:100px;display:inline-block;margin-bottom:28px}
+.hero h1{font-size:clamp(40px,6vw,80px);font-weight:800;line-height:1.0;letter-spacing:-.03em;color:var(--td);margin-bottom:6px}
+.hero h1 em{font-style:italic;font-weight:700;background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:var(--tm);line-height:1.8;margin:24px auto 40px;max-width:600px}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn-p{background:var(--gh);color:#fff;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:18px 44px;border-radius:100px;text-decoration:none;transition:transform .2s,opacity .2s;display:inline-block}
+.btn-p:hover{transform:translateY(-2px);opacity:.92}
+.btn-g{color:var(--tmu);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--bl);padding:17px 30px;border-radius:100px;transition:color .2s,border-color .2s;background:none;cursor:pointer;font-family:'Montserrat',sans-serif}
+.btn-g:hover{color:var(--td);border-color:#ccc}
+
+
+/* ══ DIMENSÕES INFO ══ */
+.dims{padding:96px 60px;background:var(--ow);border-top:1px solid var(--bl);border-bottom:1px solid var(--bl)}
+.dims-inner{max-width:1160px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;background:var(--gh);color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 26px;border-radius:100px;margin-bottom:32px}
+h2{font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.025em;color:var(--td)}
+h2 em{font-style:italic;font-weight:700;background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+hr.s{height:4px;background:var(--gh);border:none;margin:0}
+.dims-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--bl);border:1px solid var(--bl);margin-top:52px}
+.dim-card{background:var(--w);padding:36px 28px;position:relative;overflow:hidden;transition:background .25s}
+.dim-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gh);opacity:0;transition:opacity .3s}
+.dim-card:hover::before{opacity:1}
+.dim-card:hover{background:rgba(215,0,110,.025)}
+.dim-num{font-size:42px;font-weight:800;background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:16px;display:block}
+.dim-card h3{font-size:13px;font-weight:700;color:var(--td);margin-bottom:8px}
+.dim-card p{font-size:12px;color:var(--tmu);line-height:1.75}
+
+/* ══ HOW ══ */
+.how{padding:96px 60px}
+.how-inner{max-width:1160px;margin:0 auto;text-align:center}
+.how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bl);border:1px solid var(--bl);margin-top:52px}
+.hw-item{background:var(--w);padding:44px 36px;text-align:center}
+.hw-num{font-size:56px;font-weight:800;background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;display:block;margin:0 auto 20px}
+.hw-item h3{font-size:14px;font-weight:700;color:var(--td);margin-bottom:8px}
+.hw-item p{font-size:13px;color:var(--tmu);line-height:1.75}
+
+/* ══ CTA FINAL ══ */
+.fcta{text-align:center;padding:120px 60px;position:relative;overflow:hidden;border-top:1px solid var(--bl)}
+.fcta-bar{height:4px;background:var(--gh);position:absolute;top:0;left:0;right:0}
+.fcta-glow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:800px;height:800px;background:radial-gradient(ellipse,rgba(215,0,110,.05) 0%,transparent 65%);pointer-events:none}
+.fcta-inner{position:relative;max-width:640px;margin:0 auto}
+.fcta h2{margin-bottom:18px}
+.fcta-sub{font-size:16px;color:var(--tm);margin:0 auto 44px;max-width:420px;line-height:1.8}
+
+/* FOOTER */
+footer{background:var(--td);padding:40px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.fl-logo{font-size:14px;font-weight:800;color:#fff}
+.fl-logo .c{color:var(--acc)}
+.fl-tag{font-size:10px;color:rgba(255,255,255,.35);margin-top:4px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.fl-copy{font-size:11px;color:rgba(255,255,255,.25)}
+
+/* ══ MODAL OVERLAY ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px;overflow-y:auto}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--w);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:4px;position:relative;display:flex;flex-direction:column;margin:auto}
+.modal-header{padding:36px 44px 0;flex-shrink:0}
+.modal-logo{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tmu);margin-bottom:28px}
+.modal-logo span{background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.modal-close{position:absolute;top:20px;right:24px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--tmu);font-family:'Montserrat',sans-serif;line-height:1;transition:color .2s;z-index:10}
+.modal-close:hover{color:var(--td)}
+
+/* progress bar */
+.prog-wrap{padding:0 44px;margin-top:20px;flex-shrink:0}
+.prog-labels{display:flex;justify-content:space-between;margin-bottom:8px}
+.prog-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tmu)}
+.prog-label.active-lbl{background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.prog-track{height:3px;background:var(--bl);border-radius:100px;overflow:hidden}
+.prog-bar{height:100%;background:var(--gh);border-radius:100px;transition:width .4s ease}
+
+/* steps */
+.modal-body{padding:32px 44px 44px;flex:1}
+.step{display:none}
+.step.active{display:block}
+
+/* ── COLLECT step ── */
+.collect-title{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--td);margin-bottom:6px}
+.collect-sub{font-size:14px;color:var(--tmu);margin-bottom:32px;line-height:1.7}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)}
+.form-input{border:1px solid var(--bl);padding:13px 16px;font-family:'Montserrat',sans-serif;font-size:13px;color:var(--td);border-radius:2px;outline:none;transition:border-color .2s,box-shadow .2s;background:var(--w)}
+.form-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(215,0,110,.08)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+
+/* ── DIMENSION step ── */
+.dim-step-header{margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--bl)}
+.dim-badge{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tmu);margin-bottom:10px}
+.dim-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--gh);flex-shrink:0}
+.dim-step-title{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--td);margin-bottom:6px}
+.dim-step-focus{font-size:13px;color:var(--tmu);line-height:1.7}
+
+/* closed questions */
+.q-section-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tmu);margin-bottom:16px;margin-top:28px}
+.q-item{margin-bottom:22px}
+.q-text{font-size:13px;font-weight:600;color:var(--td);margin-bottom:12px;line-height:1.55}
+.q-id{display:none}
+.scale-row{display:flex;gap:8px;align-items:center}
+.scale-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--tmu);margin-top:6px;font-weight:500}
+.scale-btn{width:48px;height:48px;border-radius:2px;border:1px solid var(--bl);background:var(--w);font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--tmu);cursor:pointer;transition:all .15s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.scale-btn:hover{border-color:var(--acc);color:var(--acc);background:rgba(215,0,110,.04)}
+.scale-btn.sel{background:var(--gh);border-color:transparent;color:#fff;transform:scale(1.05)}
+
+/* open questions */
+.open-q{margin-bottom:22px}
+.open-q-text{font-size:13px;font-weight:600;color:var(--td);margin-bottom:10px;line-height:1.55}
+.open-textarea{border:1px solid var(--bl);padding:14px 16px;font-family:'Montserrat',sans-serif;font-size:13px;color:var(--td);border-radius:2px;outline:none;width:100%;min-height:90px;resize:vertical;transition:border-color .2s,box-shadow .2s;line-height:1.65}
+.open-textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(215,0,110,.08)}
+
+/* nav */
+.modal-nav{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:28px;border-top:1px solid var(--bl)}
+.nav-back{background:none;border:1px solid var(--bl);color:var(--tmu);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:14px 28px;border-radius:100px;cursor:pointer;transition:color .2s,border-color .2s}
+.nav-back:hover{color:var(--td);border-color:#ccc}
+.nav-next{background:var(--gh);color:#fff;border:none;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:14px 36px;border-radius:100px;cursor:pointer;transition:transform .2s,opacity .2s}
+.nav-next:hover{transform:translateY(-1px);opacity:.92}
+.step-counter{font-size:11px;color:var(--tmu);font-weight:600;letter-spacing:.06em}
+
+/* ── THANK YOU modal ── */
+.ty-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
+.ty-overlay.open{opacity:1;pointer-events:all}
+.ty-box{background:var(--w);max-width:520px;width:100%;border-radius:4px;padding:60px 52px;text-align:center;position:relative;overflow:hidden}
+.ty-bar{position:absolute;top:0;left:0;right:0;height:4px;background:var(--gh)}
+.ty-icon{width:64px;height:64px;border-radius:50%;background:var(--gh);display:flex;align-items:center;justify-content:center;margin:0 auto 28px;font-size:28px}
+.ty-title{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--td);margin-bottom:12px}
+.ty-title em{font-style:italic;background:var(--gd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ty-sub{font-size:14px;color:var(--tmu);line-height:1.8;margin-bottom:36px;max-width:360px;margin-left:auto;margin-right:auto}
+.ty-meta{font-size:11px;color:var(--tmu);background:var(--ow);border:1px solid var(--bl);padding:14px 20px;border-radius:2px;text-align:left;line-height:1.9}
+.ty-meta strong{color:var(--td);font-weight:700}
+
+/* ── SENDING STATE ── */
+.sending-msg{display:none;font-size:12px;color:var(--tmu);text-align:center;padding:8px 0;font-weight:500}
+.sending-msg.visible{display:block}
+
+/* scroll reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.rv.on{opacity:1;transform:none}
+.rv2{opacity:0;transform:translateY(24px);transition:opacity .55s .12s ease,transform .55s .12s ease}
+.rv2.on{opacity:1;transform:none}
+
+@media(max-width:768px){
+  .hero{padding:80px 28px 60px}
+  .dims,.how,.fcta{padding:64px 28px}
+  .dims-grid{grid-template-columns:1fr 1fr}
+  .how-steps{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .modal-header,.modal-body,.prog-wrap{padding-left:24px;padding-right:24px}
+  .scale-btn{width:42px;height:42px;font-size:13px}
+  footer{padding:32px 28px;flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bar"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-inner">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:28px">
+      <div class="hero-tag" style="margin-bottom:0"><span class="hero-dot"></span> BetaHauss · OKR [35] Consultoria <span class="hero-dot"></span></div>
+      <div class="hero-flag" style="margin-bottom:0">Diagnóstico de Andamento de Rituais · 2026</div>
+    </div>
+    <h1>Pulso <em>OKR [35]</em></h1>
+    <p class="hero-sub">Avalie o andamento dos rituais OKR do seu squad em 5 dimensões. Resultado confidencial — processado pela equipe BetaHauss.</p>
+    <div class="hero-actions">
+      <button class="btn-p" onclick="openModal()">Iniciar Pulso</button>
+      <a href="#como" class="btn-g">Como funciona ↓</a>
+    </div>
+  </div>
+
+</section>
+
+<hr class="s">
+
+<!-- ═══ DIMENSÕES ═══ -->
+<section class="dims">
+  <div class="dims-inner">
+    <div class="rv">
+      <div class="pill">As cinco dimensões</div>
+      <h2>O que o Pulso <em>avalia</em></h2>
+    </div>
+    <div class="dims-grid rv2">
+      <div class="dim-card"><span class="dim-num">1</span><h3>Estratégia</h3><p>Clareza de direção e conexão dos OKRs táticos com a visão de médio prazo da empresa.</p></div>
+      <div class="dim-card" style="border-left:1px solid var(--bl)"><span class="dim-num">2</span><h3>Método</h3><p>Qualidade de aplicação do OKR [35] — construção de KRs, profundidade do FCA e autonomia crescente.</p></div>
+      <div class="dim-card" style="border-left:1px solid var(--bl)"><span class="dim-num">3</span><h3>Governança</h3><p>Consistência dos rituais, qualidade das decisões e papel ativo do Sponsor nas cerimônias.</p></div>
+      <div class="dim-card" style="border-left:1px solid var(--bl)"><span class="dim-num">4</span><h3>Cultura</h3><p>Senso de dono, proatividade nos desvios e accountability conectada aos resultados.</p></div>
+      <div class="dim-card" style="border-left:1px solid var(--bl)"><span class="dim-num">5</span><h3>Percepção</h3><p>Valor percebido do projeto, reconhecimento pela liderança e desafios ainda em aberto.</p></div>
+    </div>
+  </div>
+</section>
+
+<hr class="s">
+
+<!-- ═══ COMO FUNCIONA ═══ -->
+<section class="how" id="como">
+  <div class="how-inner">
+    <div class="rv">
+      <div class="pill">Como funciona</div>
+      <h2>Três passos.<br><em>Um diagnóstico real.</em></h2>
+    </div>
+    <div class="how-steps rv2">
+      <div class="hw-item"><div class="hw-num">1</div><h3>Preencha sua identificação</h3><p>Nome, empresa, squad e papel no projeto. Leva menos de 1 minuto.</p></div>
+      <div class="hw-item" style="border-left:1px solid var(--bl)"><div class="hw-num">2</div><h3>Responda as 5 dimensões</h3><p>Afirmações em escala 1–4 e perguntas abertas para cada dimensão do projeto.</p></div>
+      <div class="hw-item" style="border-left:1px solid var(--bl)"><div class="hw-num">3</div><h3>Equipe BetaHauss analisa</h3><p>As respostas são processadas internamente e subsidiam a próxima intervenção do consultor.</p></div>
+    </div>
+  </div>
+</section>
+
+<hr class="s">
+
+<!-- ═══ CTA FINAL ═══ -->
+<section class="fcta">
+  <div class="fcta-bar"></div>
+  <div class="fcta-glow"></div>
+  <div class="fcta-inner rv">
+    <div class="pill">Pronto para começar?</div>
+    <h2>Responda agora.<br><em>15 minutos.</em></h2>
+    <p class="fcta-sub">Suas respostas são confidenciais e serão usadas exclusivamente pela equipe de consultoria BetaHauss.</p>
+    <button class="btn-p" onclick="openModal()">Iniciar Pulso OKR [35]</button>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="fl-logo">Beta<span class="c">Hauss</span></div>
+    <div class="fl-tag">OKR [35] · Consultoria</div>
+  </div>
+  <div class="fl-copy">© 2026 BetaHauss · Uso interno</div>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     MODAL — FORMULÁRIO PULSO OKR [35]
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="mainModal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- PROGRESS BAR (hidden on collect step) -->
+    <div class="prog-wrap" id="progWrap" style="display:none">
+      <div class="prog-labels" id="progLabels">
+        <span class="prog-label active-lbl" id="lbl1">Estratégia</span>
+        <span class="prog-label" id="lbl2">Método</span>
+        <span class="prog-label" id="lbl3">Governança</span>
+        <span class="prog-label" id="lbl4">Cultura</span>
+        <span class="prog-label" id="lbl5">Percepção</span>
+      </div>
+      <div class="prog-track"><div class="prog-bar" id="progBar" style="width:20%"></div></div>
+    </div>
+
+    <div class="modal-header" id="modalHeader">
+      <div class="modal-logo">Beta<span>Hauss</span> · <span>Pulso OKR [35]</span></div>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- ══ STEP 0: IDENTIFICAÇÃO ══ -->
+      <div class="step active" id="step0">
+        <div class="collect-title">Identificação</div>
+        <p class="collect-sub">Preencha seus dados antes de começar. As respostas serão vinculadas a este perfil.</p>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label">Nome completo</label>
+            <input class="form-input" id="iNome" type="text" placeholder="Seu nome">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Empresa</label>
+            <input class="form-input" id="iEmpresa" type="text" placeholder="Nome da empresa">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Squad</label>
+            <input class="form-input" id="iSquad" type="text" placeholder="Nome do squad">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Papel no projeto</label>
+            <select class="form-input form-select" id="iPapel">
+              <option value="">Selecione...</option>
+              <option value="OKR Master Estratégico">OKR Master Estratégico</option>
+              <option value="OKR Master Tático">OKR Master Tático</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Trimestre avaliado</label>
+            <select class="form-input form-select" id="iTrimestre">
+              <option value="">Selecione...</option>
+              <option value="Q1 2026">Q1 2026</option>
+              <option value="Q2 2026">Q2 2026</option>
+              <option value="Q3 2026">Q3 2026</option>
+              <option value="Q4 2026">Q4 2026</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-nav">
+          <span class="step-counter">Identificação · 0 de 5</span>
+          <button class="nav-next" onclick="goNext()">Avançar →</button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 1: DIMENSÃO 1 — ESTRATÉGIA ══ -->
+      <div class="step" id="step1">
+        <div class="dim-step-header">
+          <div class="dim-badge"><span class="dim-badge-dot"></span> Dimensão 1 de 5</div>
+          <div class="dim-step-title">Estratégia</div>
+          <p class="dim-step-focus">Verifica se a base estratégica está consolidada como pré-condição para o OKR funcionar — e onde ainda há espaço para evolução ou alinhamento.</p>
+        </div>
+
+        <div class="q-section-label">Afirmações · escala de 1 a 4</div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">E1</span>A empresa tem uma visão de médio prazo clara e comunicada ao squad.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="E1" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="E1" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="E1" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="E1" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">E2</span>As apostas estratégicas do trimestre estão priorizadas — com critério explícito para dizer não a novas demandas.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="E2" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="E2" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="E2" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="E2" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">E3</span>Os OKRs Estratégicos estão desdobrados de forma coerente nos OKRs táticos do squad.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="E3" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="E3" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="E3" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="E3" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">E4</span>Os membros do squad sabem como seu trabalho conecta aos objetivos estratégicos da empresa.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="E4" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="E4" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="E4" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="E4" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-section-label" style="margin-top:36px">Perguntas abertas</div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">EA1</span>Existe algum ponto da estratégia que ainda gera dúvida ou divergência no squad? Se sim, qual?</div>
+          <textarea class="open-textarea" id="EA1" placeholder="Descreva com exemplos concretos, se possível..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">EA2</span>Como o squad lida com novas demandas que chegam durante o trimestre? Há um critério claro de priorização?</div>
+          <textarea class="open-textarea" id="EA2" placeholder="Descreva o processo atual..."></textarea>
+        </div>
+
+        <div class="modal-nav">
+          <button class="nav-back" onclick="goBack()">← Voltar</button>
+          <span class="step-counter">Dimensão 1 de 5</span>
+          <button class="nav-next" onclick="goNext()">Avançar →</button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 2: DIMENSÃO 2 — MÉTODO ══ -->
+      <div class="step" id="step2">
+        <div class="dim-step-header">
+          <div class="dim-badge"><span class="dim-badge-dot"></span> Dimensão 2 de 5</div>
+          <div class="dim-step-title">Método</div>
+          <p class="dim-step-focus">Avalia a qualidade de aplicação do OKR [35] — com foco na construção dos OKRs e na profundidade do uso do FCA nas cerimônias.</p>
+        </div>
+
+        <div class="q-section-label">Afirmações · escala de 1 a 4</div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">M5</span>O squad distingue na prática KRs de transformação de KPIs operacionais — e os OKRs refletem essa distinção.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="M5" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="M5" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="M5" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="M5" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">M6</span>Os KRs têm baseline, meta e prazo definidos — não são entregáveis nem tarefas.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="M6" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="M6" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="M6" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="M6" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">M7</span>Quando um KR desvia, a análise vai além de descrever o fato: o squad chega à causa raiz do problema.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="M7" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="M7" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="M7" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="M7" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">M8</span>As ações que saem do FCA são corretivas e preventivas — não apenas reativas ao desvio imediato.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="M8" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="M8" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="M8" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="M8" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">M9</span>As ações definidas no FCA são revisadas na cerimônia seguinte e têm avanço registrado.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="M9" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="M9" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="M9" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="M9" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">M10</span>O OKR Master conduz as cerimônias com autonomia crescente — com menos dependência do consultor.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="M10" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="M10" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="M10" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="M10" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-section-label" style="margin-top:36px">Perguntas abertas</div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">MA3</span>Qual aspecto do método ainda representa maior dificuldade — construção dos KRs, profundidade do FCA, condução das cerimônias ou outro?</div>
+          <textarea class="open-textarea" id="MA3" placeholder="Seja específico sobre o principal ponto de dificuldade..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">MA4</span>Quando o squad analisa um KR em desvio, até onde costuma ir na análise de causa? O que normalmente impede de aprofundar mais?</div>
+          <textarea class="open-textarea" id="MA4" placeholder="Descreva o padrão habitual de análise..."></textarea>
+        </div>
+
+        <div class="modal-nav">
+          <button class="nav-back" onclick="goBack()">← Voltar</button>
+          <span class="step-counter">Dimensão 2 de 5</span>
+          <button class="nav-next" onclick="goNext()">Avançar →</button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 3: DIMENSÃO 3 — GOVERNANÇA ══ -->
+      <div class="step" id="step3">
+        <div class="dim-step-header">
+          <div class="dim-badge"><span class="dim-badge-dot"></span> Dimensão 3 de 5</div>
+          <div class="dim-step-title">Governança</div>
+          <p class="dim-step-focus">Avalia se os rituais acontecem com consistência, qualidade e capacidade de gerar decisões reais — com responsável, prazo e critério de sucesso.</p>
+        </div>
+
+        <div class="q-section-label">Afirmações · escala de 1 a 4</div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G11</span>As cerimônias semanais acontecem na frequência prevista, sem cancelamentos frequentes.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G11" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G11" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G11" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G11" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G12</span>O dashboard é atualizado antes da cerimônia — não durante ou depois.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G12" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G12" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G12" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G12" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G13</span>As cerimônias seguem a estrutura do OKR [35]: análise de KRs, decisões, encaminhamentos.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G13" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G13" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G13" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G13" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G14</span>Decisões saem das cerimônias com responsável único, prazo e critério de sucesso.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G14" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G14" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G14" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G14" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G15</span>Impedimentos têm caminho claro de resolução — não ficam em aberto de uma cerimônia para outra.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G15" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G15" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G15" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G15" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G16</span>O Sponsor participa ativamente e remove impedimentos estratégicos quando necessário.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G16" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G16" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G16" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G16" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">G17</span>Os membros chegam às cerimônias preparados, com dados e iniciativas revisadas.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="G17" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="G17" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="G17" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="G17" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-section-label" style="margin-top:36px">Perguntas abertas</div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">GA5</span>O que costuma fazer as cerimônias perderem qualidade ou foco? Qual é o padrão mais frequente?</div>
+          <textarea class="open-textarea" id="GA5" placeholder="Descreva os padrões que você observa..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">GA6</span>Qual é o principal obstáculo que ainda impede as cerimônias de funcionarem com mais qualidade?</div>
+          <textarea class="open-textarea" id="GA6" placeholder="Seja específico sobre o principal obstáculo..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">GA7</span>Como o Sponsor tem exercido seu papel? Há algo que poderia ser diferente?</div>
+          <textarea class="open-textarea" id="GA7" placeholder="Descreva a participação do Sponsor..."></textarea>
+        </div>
+
+        <div class="modal-nav">
+          <button class="nav-back" onclick="goBack()">← Voltar</button>
+          <span class="step-counter">Dimensão 3 de 5</span>
+          <button class="nav-next" onclick="goNext()">Avançar →</button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 4: DIMENSÃO 4 — CULTURA ══ -->
+      <div class="step" id="step4">
+        <div class="dim-step-header">
+          <div class="dim-badge"><span class="dim-badge-dot"></span> Dimensão 4 de 5</div>
+          <div class="dim-step-title">Cultura</div>
+          <p class="dim-step-focus">Avalia se as pessoas se sentem donas dos resultados, se respondem de forma proativa aos desvios e se a responsabilização é objetiva.</p>
+        </div>
+
+        <div class="q-section-label">Afirmações · escala de 1 a 4</div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C18</span>Cada KR tem um responsável que se sente dono do resultado — não apenas executor de tarefas.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C18" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C18" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C18" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C18" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C19</span>Os responsáveis antecipam desvios e comunicam antes da cerimônia — não apenas quando cobrados.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C19" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C19" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C19" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C19" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C20</span>Quando um KR está em risco, o responsável busca alternativas proativamente — sem esperar ser cobrado.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C20" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C20" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C20" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C20" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C21</span>O squad consegue dizer não a demandas que não contribuem para os objetivos do trimestre.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C21" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C21" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C21" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C21" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C22</span>Há clareza sobre o que é avaliado em cada pessoa — e isso está conectado aos KRs.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C22" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C22" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C22" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C22" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C23</span>Os líderes demonstram, na prática, os comportamentos de accountability que esperam do time.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C23" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C23" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C23" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C23" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C24</span>A liderança trata as cerimônias de OKR como prioridade de gestão — não como mais uma reunião.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C24" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C24" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C24" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C24" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">C25</span>O squad está mais maduro em accountability hoje do que no início do projeto.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="C25" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="C25" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="C25" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="C25" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-section-label" style="margin-top:36px">Perguntas abertas</div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">CA8</span>Na última vez que um KR ficou em risco, o que aconteceu entre uma cerimônia e outra? O responsável tomou alguma iniciativa antes de ser cobrado?</div>
+          <textarea class="open-textarea" id="CA8" placeholder="Descreva o que aconteceu de forma concreta..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">CA9</span>O senso de dono sobre os KRs cresceu ao longo do projeto? Cite um exemplo concreto — positivo ou negativo.</div>
+          <textarea class="open-textarea" id="CA9" placeholder="Um exemplo específico vale mais do que uma percepção geral..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">CA10</span>O que ainda dificulta que as pessoas se sintam responsáveis pelos resultados — e não apenas pelas atividades?</div>
+          <textarea class="open-textarea" id="CA10" placeholder="Quais são os principais bloqueadores culturais ou estruturais?"></textarea>
+        </div>
+
+        <div class="modal-nav">
+          <button class="nav-back" onclick="goBack()">← Voltar</button>
+          <span class="step-counter">Dimensão 4 de 5</span>
+          <button class="nav-next" onclick="goNext()">Avançar →</button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 5: DIMENSÃO 5 — PERCEPÇÃO ══ -->
+      <div class="step" id="step5">
+        <div class="dim-step-header">
+          <div class="dim-badge"><span class="dim-badge-dot"></span> Dimensão 5 de 5</div>
+          <div class="dim-step-title">Percepção e Continuidade</div>
+          <p class="dim-step-focus">Captura a percepção do OKR Master sobre o valor gerado pelo projeto e os desafios que ainda permanecem em aberto.</p>
+        </div>
+
+        <div class="q-section-label">Afirmações · escala de 1 a 4</div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">P26</span>O time está mais preparado para sustentar o OKR com autonomia ao final deste ciclo.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="P26" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="P26" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="P26" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="P26" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">P27</span>Os resultados do projeto têm sido percebidos e reconhecidos pela liderança.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="P27" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="P27" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="P27" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="P27" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-text"><span class="q-id">P28</span>Pensando nos clientes da empresa: existe um processo estruturado para ouvir e agir com base na voz deles.</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-q="P28" data-v="1" onclick="selectScale(this)">1</button>
+            <button class="scale-btn" data-q="P28" data-v="2" onclick="selectScale(this)">2</button>
+            <button class="scale-btn" data-q="P28" data-v="3" onclick="selectScale(this)">3</button>
+            <button class="scale-btn" data-q="P28" data-v="4" onclick="selectScale(this)">4</button>
+          </div>
+          <div class="scale-labels"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>
+        </div>
+
+        <div class="q-section-label" style="margin-top:36px">Perguntas abertas</div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">PA11</span>Qual foi o maior avanço que este projeto trouxe para o squad?</div>
+          <textarea class="open-textarea" id="PA11" placeholder="Descreva o avanço mais significativo..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">PA12</span>Se você pudesse aprimorar algo na forma como a consultoria tem sido conduzida, o que seria?</div>
+          <textarea class="open-textarea" id="PA12" placeholder="Seu feedback direto é muito bem-vindo..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">PA13</span>Há algum desafio de negócio que o squad enfrenta hoje e que ainda não está sendo endereçado pelo projeto?</div>
+          <textarea class="open-textarea" id="PA13" placeholder="Descreva desafios ou dores que ainda estão em aberto..."></textarea>
+        </div>
+
+        <div class="open-q">
+          <div class="open-q-text"><span class="q-id">PA14</span>Registro adicional — use este espaço para qualquer percepção que não foi contemplada acima.</div>
+          <textarea class="open-textarea" id="PA14" placeholder="Espaço livre para qualquer observação adicional..."></textarea>
+        </div>
+
+        <div class="sending-msg" id="sendingMsg">Enviando suas respostas...</div>
+
+        <div class="modal-nav">
+          <button class="nav-back" onclick="goBack()">← Voltar</button>
+          <span class="step-counter">Dimensão 5 de 5</span>
+          <button class="nav-next" id="btnConcluir" onclick="concludeForm()">Concluir ✓</button>
+        </div>
+      </div>
+
+    </div><!-- /modal-body -->
+  </div><!-- /modal -->
+</div><!-- /modal-overlay -->
+
+<!-- ═══ THANK YOU MODAL ═══ -->
+<div class="ty-overlay" id="tyOverlay">
+  <div class="ty-box">
+    <div class="ty-bar"></div>
+    <div class="ty-icon">✓</div>
+    <div class="ty-title">Respostas <em>enviadas com sucesso.</em></div>
+    <p class="ty-sub">Obrigado pela contribuição. Sua participação é essencial para a evolução contínua do projeto.</p>
+    <div class="ty-meta">
+      <strong>Respondente:</strong> <span id="tyNome">—</span><br>
+      <strong>Empresa:</strong> <span id="tyEmpresa">—</span><br>
+      <strong>Squad:</strong> <span id="tySquad">—</span><br>
+      <strong>Trimestre avaliado:</strong> <span id="tyTrimestre">—</span>
+    </div>
+    <br>
+    <button class="btn-p" onclick="closeAll()" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let currentStep = 0;
+const totalSteps = 6; // 0=collect, 1-5=dimensions
+let answers = {};
+
+// ───────────────────────────────────
+// GOOGLE SHEETS CONFIG
+// Substitua pela URL do seu Apps Script Web App
+// ───────────────────────────────────
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwQ-kob0oZpTqvIxVa1ot0Uw6VwSfHdVVK9HjJm0rRQ9KLGvDTOxaQ3bDXDsX-evVHYRQ/exec';
+
+// ── SCALE SELECT ──
+function selectScale(btn){
+  const q = btn.dataset.q;
+  document.querySelectorAll(`.scale-btn[data-q="${q}"]`).forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  answers[q] = btn.dataset.v;
+}
+
+// ── NAVIGATION ──
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('mainModal').scrollTop = 0;
+  updateProgress(n);
+}
+
+function updateProgress(n){
+  const progWrap = document.getElementById('progWrap');
+  const progBar = document.getElementById('progBar');
+  if(n === 0){
+    progWrap.style.display = 'none';
+    return;
+  }
+  progWrap.style.display = 'block';
+  progBar.style.width = (n/5*100)+'%';
+  // Update labels
+  for(let i=1;i<=5;i++){
+    const lbl = document.getElementById('lbl'+i);
+    if(lbl){
+      lbl.classList.toggle('active-lbl', i===n);
+    }
+  }
+}
+
+// IDs das perguntas fechadas e abertas por dimensão
+const stepScaleIds = {
+  1: ['E1','E2','E3','E4'],
+  2: ['M5','M6','M7','M8','M9','M10'],
+  3: ['G11','G12','G13','G14','G15','G16','G17'],
+  4: ['C18','C19','C20','C21','C22','C23','C24','C25'],
+  5: ['P26','P27','P28']
+};
+const stepOpenIds = {
+  1: ['EA1','EA2'],
+  2: ['MA3','MA4'],
+  3: ['GA5','GA6','GA7'],
+  4: ['CA8','CA9','CA10'],
+  5: ['PA11','PA12','PA13','PA14']
+};
+
+function highlightError(el){
+  el.style.borderColor = 'var(--red)';
+  el.style.boxShadow = '0 0 0 3px rgba(232,25,44,.12)';
+  setTimeout(()=>{ el.style.borderColor=''; el.style.boxShadow=''; }, 2500);
+}
+
+function goNext(){
+  if(currentStep === 0){
+    const nome = document.getElementById('iNome').value.trim();
+    const empresa = document.getElementById('iEmpresa').value.trim();
+    const squad = document.getElementById('iSquad').value.trim();
+    const papel = document.getElementById('iPapel').value;
+    const trimestre = document.getElementById('iTrimestre').value;
+    if(!nome||!empresa||!squad||!papel||!trimestre){
+      if(!nome) highlightError(document.getElementById('iNome'));
+      if(!empresa) highlightError(document.getElementById('iEmpresa'));
+      if(!squad) highlightError(document.getElementById('iSquad'));
+      if(!papel) highlightError(document.getElementById('iPapel'));
+      if(!trimestre) highlightError(document.getElementById('iTrimestre'));
+      showToast('Por favor, preencha todos os campos de identificação.');
+      return;
+    }
+    answers['_nome'] = nome;
+    answers['_empresa'] = empresa;
+    answers['_squad'] = squad;
+    answers['_papel'] = papel;
+    answers['_trimestre'] = trimestre;
+    answers['_timestamp'] = new Date().toLocaleString('pt-BR');
+  } else {
+    // Validate closed (scale) questions for this step
+    const scaleIds = stepScaleIds[currentStep] || [];
+    const missingScale = scaleIds.filter(id => !answers[id]);
+    if(missingScale.length > 0){
+      // Highlight unanswered scale groups
+      missingScale.forEach(id => {
+        const btns = document.querySelectorAll(`.scale-btn[data-q="${id}"]`);
+        btns.forEach(b => {
+          b.style.borderColor = 'var(--red)';
+          b.style.background = 'rgba(232,25,44,.04)';
+          setTimeout(()=>{ b.style.borderColor=''; b.style.background=''; }, 2500);
+        });
+      });
+      showToast('Por favor, responda todas as afirmações antes de avançar.');
+      // Scroll to first unanswered
+      const firstBtn = document.querySelector(`.scale-btn[data-q="${missingScale[0]}"]`);
+      if(firstBtn) firstBtn.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    // Validate open questions for this step
+    const openIds = stepOpenIds[currentStep] || [];
+    const missingOpen = openIds.filter(id => {
+      const el = document.getElementById(id);
+      return el && el.value.trim() === '';
+    });
+    if(missingOpen.length > 0){
+      missingOpen.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) highlightError(el);
+      });
+      showToast('Por favor, responda todas as perguntas abertas antes de avançar.');
+      const firstEl = document.getElementById(missingOpen[0]);
+      if(firstEl) firstEl.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+  }
+  if(currentStep < 5){
+    currentStep++;
+    showStep(currentStep);
+  }
+}
+
+// Toast notification
+function showToast(msg){
+  let t = document.getElementById('validToast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'validToast';
+    t.style.cssText = 'position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(16px);background:#1a1a1a;color:#fff;font-family:Montserrat,sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;padding:14px 28px;border-radius:100px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;border-left:3px solid #E8192C';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(()=>{
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(-50%) translateY(16px)';
+  }, 3000);
+}
+
+function goBack(){
+  if(currentStep > 0){
+    currentStep--;
+    showStep(currentStep);
+  }
+}
+
+// ── OPEN ──
+function openModal(){
+  currentStep = 0;
+  answers = {};
+  // Reset scale buttons
+  document.querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('sel'));
+  // Reset textareas
+  document.querySelectorAll('.open-textarea').forEach(t=>t.value='');
+  // Reset form fields
+  ['iNome','iEmpresa','iSquad'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value='';
+  });
+  ['iPapel','iTrimestre'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.selectedIndex=0;
+  });
+  showStep(0);
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function handleOverlayClick(e){
+  if(e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeModal();
+    closeAll();
+  }
+});
+
+// ── CONCLUDE ──
+async function concludeForm(){
+  // Validate step 5 before submitting
+  const scaleIds5 = stepScaleIds[5] || [];
+  const missingScale5 = scaleIds5.filter(id => !answers[id]);
+  if(missingScale5.length > 0){
+    missingScale5.forEach(id => {
+      const btns = document.querySelectorAll(`.scale-btn[data-q="${id}"]`);
+      btns.forEach(b => {
+        b.style.borderColor = 'var(--red)';
+        b.style.background = 'rgba(232,25,44,.04)';
+        setTimeout(()=>{ b.style.borderColor=''; b.style.background=''; }, 2500);
+      });
+    });
+    showToast('Por favor, responda todas as afirmações antes de concluir.');
+    const firstBtn = document.querySelector(`.scale-btn[data-q="${missingScale5[0]}"]`);
+    if(firstBtn) firstBtn.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  const openIds5 = stepOpenIds[5] || [];
+  const missingOpen5 = openIds5.filter(id => {
+    const el = document.getElementById(id);
+    return el && el.value.trim() === '';
+  });
+  if(missingOpen5.length > 0){
+    missingOpen5.forEach(id => {
+      const el = document.getElementById(id);
+      if(el) highlightError(el);
+    });
+    showToast('Por favor, responda todas as perguntas abertas antes de concluir.');
+    const firstEl = document.getElementById(missingOpen5[0]);
+    if(firstEl) firstEl.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const btn = document.getElementById('btnConcluir');
+  const sendingMsg = document.getElementById('sendingMsg');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  sendingMsg.classList.add('visible');
+
+  // Collect open answers
+  const openIds = ['EA1','EA2','MA3','MA4','GA5','GA6','GA7','CA8','CA9','CA10','PA11','PA12','PA13','PA14'];
+  openIds.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) answers[id] = el.value.trim();
+  });
+
+  // Send to Google Sheets
+  try {
+    await sendToSheets(answers);
+  } catch(err) {
+    console.warn('Sheets send failed:', err);
+    // Still proceed to thank you — don't block UX
+  }
+
+  // Update thank you modal
+  document.getElementById('tyNome').textContent = answers['_nome'] || '—';
+  document.getElementById('tyEmpresa').textContent = answers['_empresa'] || '—';
+  document.getElementById('tySquad').textContent = answers['_squad'] || '—';
+  document.getElementById('tyTrimestre').textContent = answers['_trimestre'] || '—';
+
+  closeModal();
+  document.getElementById('tyOverlay').classList.add('open');
+
+  btn.disabled = false;
+  btn.textContent = 'Concluir ✓';
+  sendingMsg.classList.remove('visible');
+}
+
+function closeAll(){
+  document.getElementById('tyOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ── SEND TO GOOGLE SHEETS ──
+async function sendToSheets(data){
+  // Build flat row object with all question IDs
+  const payload = {
+    timestamp:     data['_timestamp'] || new Date().toLocaleString('pt-BR'),
+    nome:          data['_nome'] || '',
+    empresa:       data['_empresa'] || '',
+    squad:         data['_squad'] || '',
+    papel:         data['_papel'] || '',
+    trimestre:     data['_trimestre'] || '',
+    // Dimensão 1 — Estratégia
+    E1:  data['E1']  || '',
+    E2:  data['E2']  || '',
+    E3:  data['E3']  || '',
+    E4:  data['E4']  || '',
+    EA1: data['EA1'] || '',
+    EA2: data['EA2'] || '',
+    // Dimensão 2 — Método
+    M5:  data['M5']  || '',
+    M6:  data['M6']  || '',
+    M7:  data['M7']  || '',
+    M8:  data['M8']  || '',
+    M9:  data['M9']  || '',
+    M10: data['M10'] || '',
+    MA3: data['MA3'] || '',
+    MA4: data['MA4'] || '',
+    // Dimensão 3 — Governança
+    G11: data['G11'] || '',
+    G12: data['G12'] || '',
+    G13: data['G13'] || '',
+    G14: data['G14'] || '',
+    G15: data['G15'] || '',
+    G16: data['G16'] || '',
+    G17: data['G17'] || '',
+    GA5: data['GA5'] || '',
+    GA6: data['GA6'] || '',
+    GA7: data['GA7'] || '',
+    // Dimensão 4 — Cultura
+    C18: data['C18'] || '',
+    C19: data['C19'] || '',
+    C20: data['C20'] || '',
+    C21: data['C21'] || '',
+    C22: data['C22'] || '',
+    C23: data['C23'] || '',
+    C24: data['C24'] || '',
+    C25: data['C25'] || '',
+    CA8:  data['CA8']  || '',
+    CA9:  data['CA9']  || '',
+    CA10: data['CA10'] || '',
+    // Dimensão 5 — Percepção
+    P26:  data['P26']  || '',
+    P27:  data['P27']  || '',
+    P28:  data['P28']  || '',
+    PA11: data['PA11'] || '',
+    PA12: data['PA12'] || '',
+    PA13: data['PA13'] || '',
+    PA14: data['PA14'] || '',
+  };
+
+  const response = await fetch(SHEET_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+    mode: 'no-cors' // Google Apps Script requires no-cors
+  });
+  return response;
+}
+
+// ── SCROLL REVEAL ──
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target);}
+  });
+},{threshold:.1});
+document.querySelectorAll('.rv,.rv2').forEach(el=>obs.observe(el));
+</script>
+
+<!-- ═══════════════════════════════════════
+     INSTRUÇÕES — GOOGLE APPS SCRIPT
+     
+     1. Acesse: script.google.com
+     2. Crie um novo projeto
+     3. Cole o código abaixo em Code.gs
+     4. Publique como Web App (Execute as: Me, Access: Anyone)
+     5. Substitua SHEET_URL acima pela URL gerada
+     
+     ── Code.gs ──
+     
+     function doPost(e) {
+       var sheet = SpreadsheetApp.openById('SEU_SHEET_ID').getSheetByName('Pulso OKR35');
+       var data = JSON.parse(e.postData.contents);
+       
+       var headers = Object.keys(data);
+       
+       // Adiciona cabeçalhos se a planilha estiver vazia
+       if (sheet.getLastRow() === 0) {
+         sheet.appendRow(headers);
+       }
+       
+       var row = headers.map(function(h){ return data[h]; });
+       sheet.appendRow(row);
+       
+       return ContentService
+         .createTextOutput(JSON.stringify({status: 'ok'}))
+         .setMimeType(ContentService.MimeType.JSON);
+     }
+═══════════════════════════════════════ -->
+</body>
+</html>
